@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/pnl_tags"
+    android:layout_width="match_parent"
+    android:layout_height="80dp"
+    android:paddingHorizontal="12dp"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+    android:visibility="gone"
+    app:layout_constraintBottom_toBottomOf="parent">
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btn_close_tags"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:backgroundTint="?attr/colorSurfaceContainer"
+        app:iconTint="?attr/colorOnSurface"
+        app:icon="@drawable/rounded_chevron_left_24"
+        app:shapeAppearance="@style/FloatingShapeAppearanceOverlay"
+        style="@style/Widget.Material3.Button.IconButton.Filled" />
+
+    <AutoCompleteTextView
+        android:id="@+id/txt_tag_value"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:gravity="center_vertical|start"
+        android:paddingHorizontal="8dp"
+        android:background="@null"
+        android:hint="Enter tag..."
+        android:importantForAutofill="no"
+        android:singleLine="true"
+        android:textColor="?attr/primaryTextColor"
+        android:textColorHint="?attr/tertiaryTextColor"
+        android:textSize="16sp" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btn_add_tag"
+        style="@style/Widget.Material3.Button.IconButton.Filled"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        app:icon="@drawable/rounded_add_24"
+        app:shapeAppearance="@style/FloatingShapeAppearanceOverlay" />
+</LinearLayout>

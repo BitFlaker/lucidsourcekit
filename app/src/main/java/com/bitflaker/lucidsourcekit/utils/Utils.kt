@@ -258,7 +258,7 @@ fun View.insetNoTop() {
 fun View.insetDefault() {
     ViewCompat.setOnApplyWindowInsetsListener(this) { v, insets ->
         val ime = insets.getInsets(WindowInsetsCompat.Type.ime())
-        val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+        val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
         v.setPadding(systemBars.left, systemBars.top, systemBars.right, maxOf(ime.bottom, systemBars.bottom))
         insets
     }

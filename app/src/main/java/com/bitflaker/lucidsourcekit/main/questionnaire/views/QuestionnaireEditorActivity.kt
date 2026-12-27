@@ -1,5 +1,6 @@
 package com.bitflaker.lucidsourcekit.main.questionnaire.views
 
+import android.content.Context
 import android.content.Intent
 import android.content.res.ColorStateList
 import android.graphics.Color
@@ -37,6 +38,7 @@ import com.bitflaker.lucidsourcekit.databinding.ActivityQuestionnaireEditorBindi
 import com.bitflaker.lucidsourcekit.databinding.SheetColorPickerBinding
 import com.bitflaker.lucidsourcekit.databinding.SheetQuestionEditorBinding
 import com.bitflaker.lucidsourcekit.main.questionnaire.QuestionnaireControlType
+import com.bitflaker.lucidsourcekit.utils.ColorPickerManager
 import com.bitflaker.lucidsourcekit.utils.attrColor
 import com.bitflaker.lucidsourcekit.utils.attrColorStateList
 import com.bitflaker.lucidsourcekit.utils.dpToPx
@@ -54,25 +56,15 @@ import java.util.Locale
 // TODO: Prompt to discard changes on phone back navigation press
 // TODO: Make suspend and replace blocking actions for all questionnaire related db interactions
 
-class QuestionnaireEditorActivity : AppCompatActivity(), SeekBar.OnSeekBarChangeListener {
+class QuestionnaireEditorActivity : AppCompatActivity() {
     private lateinit var binding: ActivityQuestionnaireEditorBinding
-    private var sBinding: SheetColorPickerBinding? = null
     private lateinit var db: MainDatabase
     private lateinit var adapter: RecyclerViewQuestions
     private lateinit var questionnaire: Questionnaire
     private lateinit var completedQuestionnaire: CompletedQuestionnaire
+    private lateinit var colorPickerManager: ColorPickerManager
     private var completedQuestionnaireId: Int = -1
     private var questionnaireId: Int = -1
-    private val colorPresets: List<Int> = listOf(
-        "#449966".toColorInt(),
-        "#4499aa".toColorInt(),
-        "#3388cc".toColorInt(),
-        "#aa77cc".toColorInt(),
-        "#cc6677".toColorInt(),
-        Color.TRANSPARENT,
-    )
-    private var lastSelectedCustomColor: Int = -1
-    private var selectedColor: Int = -1
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -164,7 +156,7 @@ class QuestionnaireEditorActivity : AppCompatActivity(), SeekBar.OnSeekBarChange
         touchHelperQuestions.attachToRecyclerView(binding.rcvQuestions)
         adapter.questionClickListener = { openQuestionEditor(it) }
 
-        configurePresetColors()
+        colorPickerManager = ColorPickerManager(this, binding.llColorSelect, questionnaire.colorCode)
 
         // Configure button to add question
         binding.btnAddQuestion.setOnClickListener {
@@ -247,9 +239,10 @@ class QuestionnaireEditorActivity : AppCompatActivity(), SeekBar.OnSeekBarChange
     private suspend fun saveQuestionnaire(): Boolean = withContext(Dispatchers.IO) {
         // Save the questionnaire itself
         val isCreateMode = questionnaire.id == 0
+        val color = colorPickerManager.selectedColor
         questionnaire.title = binding.txtQuestionnaireName.text.toString()
         questionnaire.description = binding.txtQuestionnaireDescription.text.toString()
-        questionnaire.colorCode = if (selectedColor == -1) null else String.format("#%06X", (0xFFFFFF and selectedColor))
+        questionnaire.colorCode = if (color == -1) null else String.format("#%06X", (0xFFFFFF and color))
         if (isCreateMode) {
             questionnaireId = db.questionnaireDao.insert(questionnaire).toInt()
         }
@@ -351,164 +344,6 @@ class QuestionnaireEditorActivity : AppCompatActivity(), SeekBar.OnSeekBarChange
         }
 
         isCreateMode
-    }
-
-    private fun configurePresetColors() {
-        binding.llColorSelect.removeAllViews()
-        var selectedCard: MaterialCardView? = null
-        var selectedColor: Int? = null
-        val savedColor = questionnaire.colorCode
-        for ((i, color) in colorPresets.withIndex()) {
-            val card = generatePresetColor(color)
-            binding.llColorSelect.addView(card)
-            if (savedColor == String.format("#%06X", (0xFFFFFF and color))) {
-                selectedCard = card
-                selectedColor = color
-            }
-            if (i == colorPresets.size - 1 && selectedColor == null && savedColor != null) {
-                selectedCard = card
-                selectedColor = savedColor.toColorInt()
-                lastSelectedCustomColor = selectedColor
-            }
-        }
-
-        if (selectedColor != null) {
-            this.selectedColor = selectedColor
-            handleColorSelection(selectedCard, selectedColor, true)
-        }
-    }
-
-    private fun generatePresetColor(color: Int): MaterialCardView {
-        val dp32 = 32.dpToPx
-        val dp24 = 24.dpToPx
-        val dp22 = 18.dpToPx
-        val dp14 = 14.dpToPx
-        val isPicker = color == Color.TRANSPARENT
-        val iconDrawable = if (isPicker) R.drawable.rounded_colorize_24 else R.drawable.ic_baseline_cross_24
-        val iconSize = if (isPicker) dp22 else dp14
-        val iconVisible = if (isPicker) View.VISIBLE else View.GONE
-        val iconTint = attrColorStateList(if (isPicker) R.attr.colorOutline else R.attr.colorSurface)
-
-        val card = MaterialCardView(this)
-        card.layoutParams = LinearLayout.LayoutParams(dp32, dp32)
-        card.setCardBackgroundColor(color)
-        card.radius = dp32 / 2.0f
-        card.strokeColor = card.cardBackgroundColor.defaultColor
-        card.strokeWidth = 0
-
-        // Create the color indicator for selected color
-        val colorDot = View(this)
-        colorDot.layoutParams = FrameLayout.LayoutParams(dp24, dp24).apply {
-            gravity = Gravity.CENTER
-        }
-        colorDot.setBackgroundResource(R.drawable.rounded_rectangle_medium)
-        colorDot.backgroundTintList = ColorStateList.valueOf(color)
-        colorDot.visibility = View.GONE
-        card.addView(colorDot)
-
-        // Create the clear selection indicator for selected color
-        val icon = ImageView(this)
-        icon.layoutParams = FrameLayout.LayoutParams(iconSize, iconSize).apply {
-            gravity = Gravity.CENTER
-        }
-        icon.setImageResource(iconDrawable)
-        icon.imageTintList = iconTint
-        icon.visibility = iconVisible
-        card.addView(icon)
-
-        // Create click listener to handle selection and deselection of color
-        card.setOnClickListener {
-            handleColorSelection(card, color)
-        }
-
-        return card
-    }
-
-    private fun handleColorSelection(card: MaterialCardView?, color: Int, suppressColorPicker: Boolean = false) {
-        val iconTintSelected = attrColorStateList(R.attr.colorSurface)
-        val dp1 = 1.dpToPx
-        var anySelection = false
-        for ((i, currentCard) in binding.llColorSelect.children.withIndex()) {
-            if (currentCard !is MaterialCardView) continue
-            val wasUnselected = currentCard.cardBackgroundColor == currentCard.strokeColorStateList
-            val isChildPicker = i == binding.llColorSelect.childCount - 1
-            val select = currentCard == card && (wasUnselected || isChildPicker)
-            if (currentCard == card && isChildPicker) {
-                currentCard.setStrokeColor(ColorStateList.valueOf(color))
-                currentCard.children.filter { it !is ImageView }.single().backgroundTintList = ColorStateList.valueOf(color)
-                if (!suppressColorPicker) {
-                    openColorPickerDialog()
-                }
-            }
-
-            val colorSurface = attrColor(R.attr.colorSurface)
-            currentCard.strokeWidth = if (select) dp1 else 0
-            currentCard.setCardBackgroundColor(
-                if (select) colorSurface else if (isChildPicker) colorSurface else currentCard.strokeColorStateList?.defaultColor ?: colorSurface
-            )
-            for (child in currentCard.children) {
-                if (child is ImageView) {
-                    child.imageTintList = if (select) iconTintSelected else if (isChildPicker) attrColorStateList(R.attr.colorOutline) else iconTintSelected
-                    if (isChildPicker) continue
-                }
-                child.visibility = if (select) View.VISIBLE else View.GONE
-            }
-            anySelection = anySelection || select
-        }
-
-        if (anySelection && color != Color.TRANSPARENT) {
-            selectedColor = color
-        } else if (!anySelection) {
-            selectedColor = -1
-        }
-    }
-
-    private fun openColorPickerDialog() {
-        val bsd = BottomSheetDialog(this, R.style.BottomSheetDialogStyle)
-        val sBinding = SheetColorPickerBinding.inflate(layoutInflater)
-        bsd.setContentView(sBinding.root)
-
-        sBinding.sbHue.progressDrawable = getHorizontalGradient(stops = generateHueColors(30f))
-        sBinding.sbSaturation.setOnSeekBarChangeListener(this)
-        sBinding.sbValue.setOnSeekBarChangeListener(this)
-        sBinding.sbHue.setOnSeekBarChangeListener(this)
-        sBinding.btnClearColor.setOnClickListener {
-            handleColorSelection(null, -1)
-            bsd.dismiss()
-        }
-
-        this.sBinding = sBinding
-        if (lastSelectedCustomColor == -1) {
-            sBinding.sbHue.progress = 13
-            sBinding.sbSaturation.progress = 65
-            sBinding.sbValue.progress = 85
-        }
-        else {
-            val hsv = FloatArray(3)
-            Color.colorToHSV(lastSelectedCustomColor, hsv)
-            sBinding.sbHue.progress = (hsv[0] / 360f * 100).toInt()
-            sBinding.sbSaturation.progress = (hsv[1] * 100).toInt()
-            sBinding.sbValue.progress = (hsv[2] * 100).toInt()
-        }
-
-        bsd.show()
-    }
-
-    private fun generateHueColors(stepDegrees: Float): IntArray {
-        return IntArray((360f / stepDegrees).toInt() + 1) { i ->
-            Color.HSVToColor(floatArrayOf((i * stepDegrees) % 360f, 1f, 1f))
-        }
-    }
-
-    private fun getHorizontalGradient(vararg stops: Int): GradientDrawable {
-        val dp24 = 24.dpToPx
-        return GradientDrawable(
-            GradientDrawable.Orientation.LEFT_RIGHT,
-            stops
-        ).apply {
-            cornerRadius = dp24.toFloat()
-            setSize(ViewGroup.LayoutParams.MATCH_PARENT, dp24)
-        }
     }
 
     private fun openQuestionEditor(questionId: Int) {
@@ -701,53 +536,5 @@ class QuestionnaireEditorActivity : AppCompatActivity(), SeekBar.OnSeekBarChange
             .setMessage(message)
             .setPositiveButton(resources.getString(R.string.ok), null)
             .show()
-    }
-
-    override fun onStartTrackingTouch(seekBar: SeekBar) { }
-    override fun onStopTrackingTouch(seekBar: SeekBar) { }
-    override fun onProgressChanged(seekBar: SeekBar, progress: Int, fromUser: Boolean) {
-        val sBinding = sBinding ?: return
-        val degrees = 360 * (sBinding.sbHue.progress / 100.0f)
-
-        // Generate saturation progress background
-        val startSaturation = Color.HSVToColor(floatArrayOf(degrees, 0f, sBinding.sbValue.progress / 100f))
-        val endSaturation = Color.HSVToColor(floatArrayOf(degrees, 1f, sBinding.sbValue.progress / 100f))
-        sBinding.sbSaturation.progressDrawable = getHorizontalGradient(startSaturation, endSaturation)
-
-        // Generate brightness progress background
-        val startValue = Color.HSVToColor(floatArrayOf(degrees, sBinding.sbSaturation.progress / 100f, 0f))
-        val endValue = Color.HSVToColor(floatArrayOf(degrees, sBinding.sbSaturation.progress / 100f, 1f))
-        sBinding.sbValue.progressDrawable = getHorizontalGradient(startValue, endValue)
-
-        // Update preview values
-        updatePreview()
-    }
-
-    private fun updatePreview() {
-        val sBinding = sBinding ?: return
-        val degrees = 360 * (sBinding.sbHue.progress / 100.0f)
-        val currentColor = Color.HSVToColor(
-            floatArrayOf(
-                degrees,
-                sBinding.sbSaturation.progress / 100.0f,
-                sBinding.sbValue.progress / 100.0f
-            )
-        )
-        lastSelectedCustomColor = currentColor
-        selectedColor = lastSelectedCustomColor
-        sBinding.vwColorPreview.backgroundTintList = ColorStateList.valueOf(currentColor)
-        sBinding.txtValueHex.text = String.format("#%06X", (0xFFFFFF and currentColor))
-        sBinding.txtValueRgb.text = String.format(
-            Locale.getDefault(),
-            "%d, %d, %d",
-            Color.red(currentColor),
-            Color.green(currentColor),
-            Color.blue(currentColor)
-        )
-
-        val picker = binding.llColorSelect.children.last()
-        if (picker !is MaterialCardView) return
-        picker.setStrokeColor(ColorStateList.valueOf(currentColor))
-        picker.children.filter { it !is ImageView }.single().backgroundTintList = ColorStateList.valueOf(currentColor)
     }
 }

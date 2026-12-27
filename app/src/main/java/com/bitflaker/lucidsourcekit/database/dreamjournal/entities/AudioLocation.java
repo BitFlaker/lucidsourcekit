@@ -11,6 +11,7 @@ import androidx.room.Ignore;
 import androidx.room.Index;
 import androidx.room.PrimaryKey;
 
+import java.io.File;
 import java.io.IOException;
 
 @Entity(foreignKeys = {
@@ -81,5 +82,10 @@ public class AudioLocation {
                 entryId == audioLocation.entryId &&
                 audioPath.equals(audioLocation.audioPath) &&
                 recordingTimestamp == audioLocation.recordingTimestamp;
+    }
+
+    @Ignore
+    public File getFile() {
+        return new File(audioPath);
     }
 }

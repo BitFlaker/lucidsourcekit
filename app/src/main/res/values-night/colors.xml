@@ -15,7 +15,7 @@
     <color name="colorSuccessRegular">#499a70</color>
     <color name="colorSuccessHigh">#6de6a7</color>
 
-    <color name="md_theme_primary">#A0CAFD</color>
+    <color name="md_theme_primary">#80B4FF</color>
     <color name="md_theme_onPrimary">#003258</color>
     <color name="md_theme_primaryContainer">#194975</color>
     <color name="md_theme_onPrimaryContainer">#D1E4FF</color>
@@ -45,7 +45,7 @@
     <color name="md_theme_inversePrimary">#36618E</color>
     <color name="md_theme_primaryFixed">#D1E4FF</color>
     <color name="md_theme_onPrimaryFixed">#001D36</color>
-    <color name="md_theme_primaryFixedDim">#A0CAFD</color>
+    <color name="md_theme_primaryFixedDim">#80B4FF</color>
     <color name="md_theme_onPrimaryFixedVariant">#194975</color>
     <color name="md_theme_secondaryFixed">#D7E3F7</color>
     <color name="md_theme_onSecondaryFixed">#101C2B</color>

@@ -16,15 +16,6 @@ import java.text.DateFormat
 import java.util.Locale
 
 class RecordingObjectTools(private val context: Context) {
-    fun generateDeleteButton(): ImageButton = ImageButton(context).apply {
-        setBackgroundTintList(context.attrColorStateList(R.attr.colorSurfaceContainerHigh))
-        setImageDrawable(context.resolveDrawable(R.drawable.ic_baseline_cross_24))
-        background = context.resolveDrawable(R.drawable.rounded_spinner)
-        layoutParams = LinearLayout.LayoutParams(48.dpToPx, 48.dpToPx).apply {
-            setMargins(0, 0, 8.dpToPx, 0)
-        }
-    }
-
     fun generateDuration(recording: AudioLocation, extendedMarginEnd: Boolean): TextView {
         val seconds = (recording.getRecordingLength() / 1000).toInt()
         val sec = seconds % 60
