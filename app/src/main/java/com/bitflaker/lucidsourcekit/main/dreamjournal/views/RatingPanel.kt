@@ -66,7 +66,7 @@ internal class RatingPanel(
     )
 
     private val context = binding.root.context
-    private val colorPickerManager = ColorPickerManager(context, binding.llSelections, null)    // TODO: Pass correct color when editing entry
+    private val colorPickerManager = ColorPickerManager(context, binding.llSelections, entry.journalEntry.bookmarkColor)
     private val tabs: List<RatingsTabBinding>
     private var ratingScoreSteps = emptyList<ImageView>()
     private var selectedCategoryIndex = 0
@@ -124,6 +124,11 @@ internal class RatingPanel(
                 }
             }
         })
+
+        // Configure ratings bookmark color selection change
+        colorPickerManager.onColorSelectionChanged = { color ->
+            entry.journalEntry.bookmarkColor = if (color == -1) null else String.format("#%06X", (0xFFFFFF and color))
+        }
 
         // Show first category by default
         selectCategory(0, false)

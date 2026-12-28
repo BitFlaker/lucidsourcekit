@@ -69,7 +69,7 @@ import org.json.JSONObject;
         NotificationMessage.class, NotificationCategory.class, ShuffleTransaction.class,
         Questionnaire.class, Question.class, QuestionType.class, CompletedQuestionnaire.class,
         QuestionnaireAnswer.class, QuestionOptions.class, SelectedOptions.class},
-        version = 20,
+        version = 21,
         exportSchema = false
 )
 @TypeConverters({Converters.class})
@@ -142,6 +142,7 @@ public abstract class MainDatabase extends RoomDatabase {
                 .addMigrations(MainDatabaseMigrations.MIGRATION_17_18)
                 .addMigrations(MainDatabaseMigrations.MIGRATION_18_19)
                 .addMigrations(MainDatabaseMigrations.MIGRATION_19_20)
+                .addMigrations(MainDatabaseMigrations.MIGRATION_20_21)
                 .build();
     }
 

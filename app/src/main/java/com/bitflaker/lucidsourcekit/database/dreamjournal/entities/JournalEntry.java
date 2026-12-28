@@ -38,14 +38,16 @@ public class JournalEntry {
     public String qualityId;
     public String clarityId;
     public String moodId;
+    public String bookmarkColor;
 
-    public JournalEntry(long timeStamp, String title, String description, String qualityId, String clarityId, String moodId) {
+    public JournalEntry(long timeStamp, String title, String description, String qualityId, String clarityId, String moodId, String bookmarkColor) {
         this.timeStamp = timeStamp;
         this.title = title;
         this.description = description;
         this.qualityId = qualityId;
         this.clarityId = clarityId;
         this.moodId = moodId;
+        this.bookmarkColor = bookmarkColor;
     }
 
     @Ignore
@@ -53,6 +55,7 @@ public class JournalEntry {
         this.timeStamp = Calendar.getInstance().getTimeInMillis();
         this.title = null;
         this.description = null;
+        this.bookmarkColor = null;
         this.qualityId = SleepQuality.ofValue(0).qualityId;
         this.clarityId = DreamClarity.ofValue(0).clarityId;
         this.moodId = DreamMood.ofValue(0).moodId;
@@ -69,6 +72,7 @@ public class JournalEntry {
                 timeStamp == entry.timeStamp &&
                 title.equals(entry.title) &&
                 ((description == null && entry.description == null) || (description != null && description.equals(entry.description))) &&
+                ((bookmarkColor == null && entry.bookmarkColor == null) || (bookmarkColor != null && bookmarkColor.equals(entry.bookmarkColor))) &&
                 qualityId.equals(entry.qualityId) &&
                 clarityId.equals(entry.clarityId) &&
                 moodId.equals(entry.moodId);

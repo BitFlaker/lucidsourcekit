@@ -23,6 +23,7 @@ import java.util.Locale
 class ColorPickerManager(val context: Context, val container: ViewGroup, selectedColorHex: String?) : SeekBar.OnSeekBarChangeListener {
     private var lastSelectedCustomColor: Int = -1
     private var sBinding: SheetColorPickerBinding? = null
+    var onColorSelectionChanged: ((Int) -> Unit)? = null
     var selectedColor: Int = -1
         private set
     private val colorPresets: List<Int> = listOf(
@@ -138,8 +139,10 @@ class ColorPickerManager(val context: Context, val container: ViewGroup, selecte
 
         if (anySelection && color != Color.TRANSPARENT) {
             selectedColor = color
+            onColorSelectionChanged?.invoke(selectedColor)
         } else if (!anySelection) {
             selectedColor = -1
+            onColorSelectionChanged?.invoke(selectedColor)
         }
     }
 
@@ -186,6 +189,7 @@ class ColorPickerManager(val context: Context, val container: ViewGroup, selecte
         )
         lastSelectedCustomColor = currentColor
         selectedColor = lastSelectedCustomColor
+        onColorSelectionChanged?.invoke(selectedColor)
         sBinding.vwColorPreview.backgroundTintList = ColorStateList.valueOf(currentColor)
         sBinding.txtValueHex.text = String.format("#%06X", (0xFFFFFF and currentColor))
         sBinding.txtValueRgb.text = String.format(

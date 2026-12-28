@@ -356,7 +356,6 @@ object MainDatabaseMigrations {
         }
     }
 
-
     @JvmField
     val MIGRATION_19_20: Migration = object : Migration(19, 20) {
         override fun migrate(db: SupportSQLiteDatabase) {
@@ -365,4 +364,10 @@ object MainDatabaseMigrations {
         }
     }
 
+    @JvmField
+    val MIGRATION_20_21: Migration = object : Migration(20, 21) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL("ALTER TABLE JournalEntry ADD bookmarkColor TEXT DEFAULT NULL;")
+        }
+    }
 }

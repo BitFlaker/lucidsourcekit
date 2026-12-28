@@ -57,7 +57,9 @@ class RecyclerViewAdapterCurrentGoals(
         val currentGoal = goals?.get(position) ?: return
         holder.binding.txtGoal.text = currentGoal.description
 
-        val achievedCount = goalAchievedCount.getOrDefault(currentGoal.goalId, 0)
+        val achievedCount = if (!::goalAchievedCount.isInitialized) 0 else {
+            goalAchievedCount.getOrDefault(currentGoal.goalId, 0)
+        }
         holder.binding.txtAchievedCounter.text = String.format(Locale.getDefault(), "%d", achievedCount)
         holder.binding.txtAchievedCounter.visibility = if (achievedCount == 0) View.GONE else View.VISIBLE
         holder.binding.imgAchievedCounterBackground.imageTintList = if (achievedCount == 0) colorNotAchieved else colorAchieved
