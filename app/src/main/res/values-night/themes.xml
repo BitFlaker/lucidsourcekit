@@ -72,7 +72,7 @@
 
     <style name="FloatingShapeAppearanceOverlay" parent="">
         <item name="cornerFamily">rounded</item>
-        <item name="cornerSize">50%</item>
+        <item name="cornerSize">16dp</item>
     </style>
 
     <style name="Theme.LucidSourceKit.PopupMenu" parent="@style/Widget.Material3.PopupMenu">

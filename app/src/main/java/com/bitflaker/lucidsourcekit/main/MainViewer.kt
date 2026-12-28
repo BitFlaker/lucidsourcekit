@@ -99,7 +99,8 @@ class MainViewer : AppCompatActivity() {
         })
 
         // Create popup context menu when clicking on `more` button
-        binding.btnMoreOptions.setOnClickListener { e ->
+        binding.btnMoreOptions.setOnClickListener {
+            vwLogging.setFabState(false)
             val popup = PopupMenu(ContextThemeWrapper(this, R.style.Theme_LucidSourceKit_PopupMenu), binding.btnMoreOptions)
             popup.menuInflater.inflate(R.menu.more_options_popup_menu, popup.menu)
             popup.setOnMenuItemClickListener { item ->

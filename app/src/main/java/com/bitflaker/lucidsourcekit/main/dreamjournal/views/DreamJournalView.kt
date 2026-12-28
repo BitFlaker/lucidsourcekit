@@ -143,17 +143,20 @@ class DreamJournalView : Fragment() {
 
         // Setup filter button
         binding.btnFilter.setOnClickListener {
+            setFabState(false)
             lifecycleScope.launch(Dispatchers.IO) {
                 showFilterDialog()
             }
         }
         binding.btnFilterOff.setOnClickListener {
+            setFabState(false)
             binding.btnFilterOff.visibility = View.GONE
             setNoEntriesVisibility(rvAdapterDreamJournal.resetFilters())
         }
 
         // Setup sort button
         binding.btnSort.setOnClickListener {
+            setFabState(false)
             showSortDialog()
         }
 
@@ -162,20 +165,18 @@ class DreamJournalView : Fragment() {
         binding.btnFormJournal.setOnClickListener { showJournalCreator(DreamJournalEntry.EntryType.FORMS_TEXT) }
         binding.btnQuestionnaire.setOnClickListener { showQuestionnaireCreator() }
         binding.crdFabBottom.setOnClickListener { setFabState(!isFabOpen) }
+        binding.vwFabScrim.setOnClickListener { setFabState(false) }
 
         // Immediately open journal entry creator when requested
         autoOpenJournalTypeCreator?.let {
             // TODO when an entry was created after the editor was opened by the alarm quick action, the list of entries in the MainViewer does not get updated
             showJournalCreator(autoOpenJournalTypeCreator!!)
         }
-
-        // Set handler for listing all questionnaires
-        binding.crdAllQuestionnaires.setOnClickListener {
-            startActivity(Intent(context, CompletedQuestionnaireViewerActivity::class.java))
-        }
     }
 
     fun setFabState(newIsFabOpen: Boolean) {
+        if (isFabOpen == newIsFabOpen) return
+
         isFabOpen = newIsFabOpen
         morphAnimator?.cancel()
 
@@ -224,6 +225,7 @@ class DreamJournalView : Fragment() {
             binding.imgFabIcon.animate().rotation(0f).setDuration(fabAnimationDuration).setInterpolator(interpolation).start()
         }
 
+        binding.vwFabScrim.isVisible = newIsFabOpen
         morphAnimator = ValueAnimator.ofFloat(0f, 1f).apply {
             duration = fabAnimationDuration
             interpolator = interpolation

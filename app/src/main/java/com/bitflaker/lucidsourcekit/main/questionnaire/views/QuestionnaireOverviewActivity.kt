@@ -55,6 +55,11 @@ class QuestionnaireOverviewActivity : AppCompatActivity() {
             editorLauncher.launch(intent)
         }
 
+        // Set handler for listing all questionnaires
+        binding.crdAllQuestionnaires.setOnClickListener {
+            startActivity(Intent(this, CompletedQuestionnaireViewerActivity::class.java))
+        }
+
         // Get all questionnaires
         db = MainDatabase.getInstance(this)
 
