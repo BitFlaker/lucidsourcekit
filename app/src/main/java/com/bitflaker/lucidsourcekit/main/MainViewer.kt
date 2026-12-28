@@ -86,6 +86,7 @@ class MainViewer : AppCompatActivity() {
         binding.viewpager.registerOnPageChangeCallback(object : OnPageChangeCallback() {
             override fun onPageSelected(position: Int) {
                 binding.tablayout.selectTab(binding.tablayout.getTabAt(position))
+                vwLogging.setFabState(false)
             }
         })
 
@@ -94,7 +95,6 @@ class MainViewer : AppCompatActivity() {
             override fun onTabReselected(tab: TabLayout.Tab) { }
             override fun onTabSelected(tab: TabLayout.Tab) {
                 binding.viewpager.currentItem = tab.position
-                vwLogging.pageChanged()
             }
         })
 

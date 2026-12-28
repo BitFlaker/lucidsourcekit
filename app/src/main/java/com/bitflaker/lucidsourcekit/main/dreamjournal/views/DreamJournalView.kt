@@ -1,5 +1,6 @@
 package com.bitflaker.lucidsourcekit.main.dreamjournal.views
 
+import android.animation.ValueAnimator
 import android.app.Activity
 import android.content.Intent
 import android.os.Bundle
@@ -9,7 +10,7 @@ import android.view.ViewGroup
 import android.view.animation.Animation
 import android.view.animation.AnimationUtils
 import androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult
-import androidx.annotation.ColorInt
+import androidx.core.view.animation.PathInterpolatorCompat
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -30,11 +31,12 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import java.text.DateFormat
 import androidx.core.view.isVisible
+import androidx.core.view.updateLayoutParams
 import com.bitflaker.lucidsourcekit.main.dreamjournal.AppliedFilter
 import com.bitflaker.lucidsourcekit.main.dreamjournal.SortBy
 import com.bitflaker.lucidsourcekit.main.dreamjournal.SortEntry
 import com.bitflaker.lucidsourcekit.utils.attrColor
-import com.bitflaker.lucidsourcekit.utils.insetDefault
+import com.bitflaker.lucidsourcekit.utils.dpToPx
 import com.bitflaker.lucidsourcekit.utils.insetNoBottom
 import com.bitflaker.lucidsourcekit.utils.showToastLong
 import kotlinx.coroutines.coroutineScope
@@ -51,6 +53,7 @@ class DreamJournalView : Fragment() {
     private var autoOpenJournalTypeCreator: DreamJournalEntry.EntryType? = null
     private var questionnaireAdapter: RecyclerViewFilledOutQuestionnaires? = null
     private var questionnaireSheetBinding: SheetQuestionnaireListBinding? = null
+    private var morphAnimator: ValueAnimator? = null
     private var entryIdToUpdateQuestionnaires = -1
     private var isFabOpen = false
     private var sortBy = 0
@@ -154,11 +157,11 @@ class DreamJournalView : Fragment() {
             showSortDialog()
         }
 
-        // Setup the FAB add button
-        binding.btnAddJournalEntry.setOnClickListener { animateFab() }
-        binding.fabText.setOnClickListener { showJournalCreator(DreamJournalEntry.EntryType.PLAIN_TEXT) }
-        binding.fabForms.setOnClickListener { showJournalCreator(DreamJournalEntry.EntryType.FORMS_TEXT) }
-        binding.fabQuestionnaire.setOnClickListener { showQuestionnaireCreator() }
+        // Set up the FAB add button
+        binding.btnTextJournal.setOnClickListener { showJournalCreator(DreamJournalEntry.EntryType.PLAIN_TEXT) }
+        binding.btnFormJournal.setOnClickListener { showJournalCreator(DreamJournalEntry.EntryType.FORMS_TEXT) }
+        binding.btnQuestionnaire.setOnClickListener { showQuestionnaireCreator() }
+        binding.crdFabBottom.setOnClickListener { setFabState(!isFabOpen) }
 
         // Immediately open journal entry creator when requested
         autoOpenJournalTypeCreator?.let {
@@ -170,6 +173,110 @@ class DreamJournalView : Fragment() {
         binding.crdAllQuestionnaires.setOnClickListener {
             startActivity(Intent(context, CompletedQuestionnaireViewerActivity::class.java))
         }
+    }
+
+    fun setFabState(newIsFabOpen: Boolean) {
+        isFabOpen = newIsFabOpen
+        morphAnimator?.cancel()
+
+        val interpolation = PathInterpolatorCompat.create(0.22f, 1f, 0.36f, 1f)
+        val cardGap = 4f.dpToPx
+        val cardInnerRadius = 6f.dpToPx
+        val cardOuterRadius = 16f.dpToPx
+        val fabAnimationDuration = 260L
+
+        val currentWidth = binding.llFabContainer.layoutParams.width.toFloat()
+        val currentTopHeight = binding.crdFabTop.layoutParams.height.toFloat()
+        val currentGap = (binding.crdFabTop.layoutParams as ViewGroup.MarginLayoutParams).bottomMargin.toFloat()
+
+        val targetWidth: Float
+        val targetTopHeight: Float
+        val targetGap: Float
+        val targetCardInnerRadius: Float
+        val targetCardOuterRadius: Float
+
+        // Set appropriate target values based on what the next state is supposed to be
+        if (newIsFabOpen) {
+            targetWidth = 192f.dpToPx
+            targetTopHeight = measureTopCardHeight().toFloat()
+            targetGap = cardGap
+            targetCardInnerRadius = cardInnerRadius
+            targetCardOuterRadius = cardOuterRadius
+            binding.crdFabTop.visibility = View.VISIBLE
+            binding.flFabBottomContent.visibility = View.VISIBLE
+
+            binding.flFabBottomContent.animate().alpha(1f).setStartDelay(10L).setDuration(160L).start()
+            binding.btnQuestionnaire.animate().alpha(1f).setStartDelay(10L).setDuration(160L).start()
+            binding.btnFormJournal.animate().alpha(1f).setStartDelay(20L).setDuration(160L).start()
+            binding.btnTextJournal.animate().alpha(1f).setStartDelay(30L).setDuration(160L).start()
+            binding.imgFabIcon.animate().rotation(45f).setDuration(fabAnimationDuration).setInterpolator(interpolation).start()
+        } else {
+            targetWidth = 56f.dpToPx
+            targetTopHeight = 0f
+            targetGap = 0f
+            targetCardInnerRadius = cardOuterRadius
+            targetCardOuterRadius = cardInnerRadius
+
+            binding.flFabBottomContent.animate().alpha(0f).setDuration(90L).withEndAction { binding.flFabBottomContent.visibility = View.GONE }.start()
+            binding.btnQuestionnaire.animate().alpha(0f).setDuration(90L).start()
+            binding.btnFormJournal.animate().alpha(0f).setDuration(90L).start()
+            binding.btnTextJournal.animate().alpha(0f).setDuration(90L).start()
+            binding.imgFabIcon.animate().rotation(0f).setDuration(fabAnimationDuration).setInterpolator(interpolation).start()
+        }
+
+        morphAnimator = ValueAnimator.ofFloat(0f, 1f).apply {
+            duration = fabAnimationDuration
+            interpolator = interpolation
+            addUpdateListener { anim ->
+                val progress = anim.animatedValue as Float
+
+                val topCardHeight = (currentTopHeight + (targetTopHeight - currentTopHeight) * progress).toInt()
+                val gapHeight = (currentGap + (targetGap - currentGap) * progress).toInt()
+                val cardInnerRadius = (targetCardOuterRadius + (targetCardInnerRadius - targetCardOuterRadius) * progress)
+                val cardOuterRadiusNormalized = cardOuterRadius.coerceAtMost(topCardHeight / 2f)
+                val cardInnerRadiusNormalized = cardInnerRadius.coerceAtMost(topCardHeight / 2f)
+                val outerRadiusDiff = cardOuterRadius - cardOuterRadiusNormalized
+                val alphaProgress = outerRadiusDiff / cardOuterRadius
+                val horizontalMargin = if (alphaProgress < 1f) outerRadiusDiff.toInt() else 0
+
+                // Animate top card size and fading
+                binding.crdFabTop.alpha = (1f - alphaProgress).coerceIn(0f, 1f)
+                binding.crdFabTop.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+                    height = topCardHeight
+                    bottomMargin = gapHeight
+                    leftMargin = horizontalMargin
+                    rightMargin = horizontalMargin
+                }
+
+                // Animate FAB width
+                binding.llFabContainer.layoutParams = binding.llFabContainer.layoutParams.apply {
+                    width = (currentWidth + (targetWidth - currentWidth) * progress).toInt()
+                }
+
+                // Animate corner radius
+                binding.crdFabBottom.shapeAppearanceModel = binding.crdFabBottom.shapeAppearanceModel.toBuilder()
+                    .setTopLeftCornerSize(cardInnerRadius)
+                    .setTopRightCornerSize(cardInnerRadius)
+                    .setBottomLeftCornerSize(cardOuterRadius)
+                    .setBottomRightCornerSize(cardOuterRadius)
+                    .build()
+                binding.crdFabTop.shapeAppearanceModel = binding.crdFabTop.shapeAppearanceModel.toBuilder()
+                    .setTopLeftCornerSize(cardOuterRadiusNormalized)
+                    .setTopRightCornerSize(cardOuterRadiusNormalized)
+                    .setBottomLeftCornerSize(cardInnerRadiusNormalized)
+                    .setBottomRightCornerSize(cardInnerRadiusNormalized)
+                    .build()
+            }
+            start()
+        }
+    }
+
+    fun measureTopCardHeight(): Int {
+        binding.llFabTopContent.measure(
+            View.MeasureSpec.makeMeasureSpec(binding.llFabTopContent.layoutParams.width, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
+        )
+        return binding.llFabTopContent.measuredHeight
     }
 
     private fun viewQuestionnaires(entry: DreamJournalEntry) {
@@ -261,8 +368,8 @@ class DreamJournalView : Fragment() {
     }
 
     private fun showQuestionnaireCreator() {
-        animateFab()
         editorLauncher.launch(Intent(context, QuestionnaireView::class.java))
+        setFabState(false)
     }
 
     private fun setNoEntriesVisibility(itemCount: Int) {
@@ -271,49 +378,11 @@ class DreamJournalView : Fragment() {
     }
 
     fun showJournalCreator(type: DreamJournalEntry.EntryType) {
-        animateFab()
         val intent = Intent(requireContext(), DreamJournalEditorView::class.java)
         intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP)
         intent.putExtra("DREAM_JOURNAL_TYPE", type.ordinal)
         journalEditorActivityResultLauncher.launch(intent)
-    }
-
-    private fun animateFab() {
-        val context = requireContext()
-        @ColorInt val colorClosed = context.attrColor(R.attr.colorPrimaryContainer)
-        @ColorInt val colorOnClosed = context.attrColor(R.attr.colorOnPrimaryContainer)
-        @ColorInt val colorOpen = context.attrColor(R.attr.colorSurfaceContainerHigh)
-        @ColorInt val colorOnOpen = context.attrColor(R.attr.colorOnSurface)
-
-        if (isFabOpen) {
-            binding.btnAddJournalEntry.startAnimation(rotateForward)
-            binding.fabText.startAnimation(fabClose)
-            binding.fabForms.startAnimation(fabClose)
-            binding.fabQuestionnaire.startAnimation(fabClose)
-
-            Tools.animateBackgroundTint(binding.btnAddJournalEntry, colorOpen, colorClosed, 300)
-            Tools.animateImageTint(binding.btnAddJournalEntry, colorOnOpen, colorOnClosed, 300)
-            binding.fabText.isClickable = false
-            binding.fabForms.isClickable = false
-            binding.fabQuestionnaire.isClickable = false
-            isFabOpen = false
-        } else {
-            binding.btnAddJournalEntry.startAnimation(rotateBackward)
-            binding.fabText.startAnimation(fabOpen)
-            binding.fabForms.startAnimation(fabOpen)
-            binding.fabQuestionnaire.startAnimation(fabOpen)
-
-            Tools.animateBackgroundTint(binding.btnAddJournalEntry, colorClosed, colorOpen, 300)
-            Tools.animateImageTint(binding.btnAddJournalEntry, colorOnClosed, colorOnOpen, 300)
-            binding.fabText.isClickable = true
-            binding.fabForms.isClickable = true
-            binding.fabQuestionnaire.isClickable = true
-            isFabOpen = true
-        }
-    }
-
-    fun pageChanged() {
-        isFabOpen = false
+        setFabState(false)
     }
 
     private suspend fun reloadEntryDataByCompleted(id: Int) = coroutineScope {

@@ -139,46 +139,128 @@
         android:textAlignment="center"
         android:textColor="?attr/secondaryTextColor"/>
 
-    <com.google.android.material.floatingactionbutton.FloatingActionButton
-        android:id="@+id/btn_add_journal_entry"
-        android:layout_width="wrap_content"
+    <LinearLayout
+        android:id="@+id/ll_fab_container"
+        android:layout_width="56dp"
         android:layout_height="wrap_content"
+        android:layout_marginEnd="24dp"
+        android:layout_marginBottom="24dp"
         android:layout_above="@+id/crd_all_questionnaires"
         android:layout_alignParentEnd="true"
-        android:layout_marginEnd="16dp"
-        android:layout_marginBottom="16dp"
-        android:src="@drawable/ic_round_add_24" />
+        android:orientation="vertical">
 
-    <com.google.android.material.floatingactionbutton.FloatingActionButton
-        android:id="@+id/fab_text"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_above="@id/btn_add_journal_entry"
-        android:layout_alignParentEnd="true"
-        android:layout_marginEnd="16dp"
-        android:layout_marginBottom="12dp"
-        android:src="@drawable/ic_baseline_text_fields_24"
-        android:visibility="invisible" />
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/crd_fab_top"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_gravity="top"
+            android:visibility="gone"
+            app:cardBackgroundColor="?attr/colorPrimaryContainer"
+            app:cardCornerRadius="16dp"
+            app:cornerFamily="rounded"
+            app:cardElevation="8dp"
+            app:strokeWidth="0dp">
 
-    <com.google.android.material.floatingactionbutton.FloatingActionButton
-        android:id="@+id/fab_forms"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_above="@id/fab_text"
-        android:layout_alignParentEnd="true"
-        android:layout_marginEnd="16dp"
-        android:layout_marginBottom="8dp"
-        android:src="@drawable/rounded_convert_to_text_24"
-        android:visibility="invisible" />
+            <LinearLayout
+                android:id="@+id/ll_fab_top_content"
+                android:layout_width="192dp"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="4dp">
 
-    <com.google.android.material.floatingactionbutton.FloatingActionButton
-        android:id="@+id/fab_questionnaire"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_above="@id/fab_forms"
-        android:layout_alignParentEnd="true"
-        android:layout_marginEnd="16dp"
-        android:layout_marginBottom="8dp"
-        android:src="@drawable/round_history_edu_24"
-        android:visibility="invisible" />
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_questionnaire"
+                    style="@style/Widget.Material3.Button.TextButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:insetBottom="0dp"
+                    android:insetTop="0dp"
+                    android:text="Questionnaire"
+                    android:textColor="?attr/colorOnPrimaryContainer"
+                    android:textAlignment="textStart"
+                    app:cornerRadius="14dp"
+                    app:iconPadding="12dp"
+                    app:iconTint="?attr/colorOnPrimaryContainer"
+                    app:icon="@drawable/round_history_edu_24" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_form_journal"
+                    style="@style/Widget.Material3.Button.TextButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:insetBottom="0dp"
+                    android:insetTop="0dp"
+                    android:text="Form Entry"
+                    android:textColor="?attr/colorOnPrimaryContainer"
+                    android:textAlignment="textStart"
+                    app:cornerRadius="14dp"
+                    app:iconPadding="12dp"
+                    app:iconTint="?attr/colorOnPrimaryContainer"
+                    app:icon="@drawable/rounded_convert_to_text_24" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_text_journal"
+                    style="@style/Widget.Material3.Button.TextButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:layout_gravity="start"
+                    android:insetBottom="0dp"
+                    android:insetTop="0dp"
+                    android:text="Text Entry"
+                    android:textColor="?attr/colorOnPrimaryContainer"
+                    android:textAlignment="textStart"
+                    app:cornerRadius="14dp"
+                    app:iconPadding="12dp"
+                    app:iconTint="?attr/colorOnPrimaryContainer"
+                    app:icon="@drawable/rounded_text_fields_24" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/crd_fab_bottom"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            app:cardBackgroundColor="?attr/colorPrimaryContainer"
+            app:cardCornerRadius="16dp"
+            app:cornerFamily="rounded"
+            app:cardElevation="8dp"
+            app:strokeWidth="0dp">
+
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent">
+
+                <FrameLayout
+                    android:id="@+id/fl_fab_bottom_content"
+                    android:layout_width="match_parent"
+                    android:layout_height="56dp"
+                    android:layout_gravity="center_vertical"
+                    android:paddingStart="18dp"
+                    android:paddingEnd="56dp"
+                    android:visibility="gone"
+                    android:alpha="0">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center_vertical"
+                        android:text="Close"
+                        android:fontFamily="sans-serif-medium"
+                        android:textColor="?attr/colorOnPrimaryContainer"
+                        android:textSize="14sp"
+                        android:ellipsize="none"
+                        android:singleLine="true" />
+                </FrameLayout>
+
+                <ImageView
+                    android:id="@+id/img_fab_icon"
+                    android:layout_width="56dp"
+                    android:layout_height="56dp"
+                    android:layout_gravity="center_vertical|end"
+                    android:padding="16dp"
+                    android:src="@drawable/rounded_add_24"
+                    app:tint="?attr/colorOnPrimaryContainer" />
+            </FrameLayout>
+        </com.google.android.material.card.MaterialCardView>
+    </LinearLayout>
 </RelativeLayout>
