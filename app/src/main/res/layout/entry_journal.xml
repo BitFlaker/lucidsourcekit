@@ -16,46 +16,35 @@
         android:id="@+id/ll_top_day_header"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginHorizontal="16dp"
         android:layout_marginTop="8dp"
+        android:layout_marginHorizontal="4dp"
         android:orientation="horizontal">
 
-        <LinearLayout
+        <TextView
+            android:id="@+id/txt_journal_entry_first_date_indicator_name"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:layout_marginStart="20dp"
             android:layout_weight="1"
             android:layout_gravity="center_vertical"
-            android:orientation="vertical">
-
-            <TextView
-                android:id="@+id/txt_journal_entry_first_date_indicator_date"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="01.01.1970"
-                android:textSize="18sp"
-                android:textColor="?attr/secondaryTextColor"
-                android:fontFamily="sans-serif-light"/>
-
-            <TextView
-                android:id="@+id/txt_journal_entry_first_date_indicator_name"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:textColor="?attr/secondaryTextColor"
-                android:text="Monday"
-                android:textSize="12sp"/>
-        </LinearLayout>
+            android:text="Mon, 01.01.1970"
+            android:textSize="16sp"
+            android:textColor="?attr/primaryTextColor"
+            android:textStyle="bold"
+            android:fontFamily="sans-serif-medium"/>
 
         <com.google.android.material.button.MaterialButton
-            style="@style/Widget.Material3.Button.TextButton"
+            style="@style/Widget.Material3.Button.TextButton.Icon"
             android:id="@+id/btn_filled_out_questionnaires"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center_vertical"
-            android:text="2 Questionnaires"
-            android:textColor="?attr/tertiaryTextColor"
+            android:paddingStart="24dp"
+            android:text="View"
+            android:textColor="?attr/colorPrimary"
             app:rippleColor="?attr/colorSurfaceContainerLow"
             app:icon="@drawable/rounded_chevron_right_24"
-            app:iconTint="?attr/tertiaryTextColor"
+            app:iconTint="?attr/colorPrimary"
             app:iconGravity="textEnd"/>
     </LinearLayout>
 
@@ -63,8 +52,8 @@
         android:id="@+id/crd_journal_entry_card"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:layout_marginTop="8dp"
-        android:layout_marginHorizontal="12dp"
+        android:layout_marginBottom="8dp"
+        android:layout_marginHorizontal="16dp"
         android:backgroundTint="?attr/colorSurfaceContainer"
         app:strokeWidth="0dp"
         app:cardCornerRadius="@dimen/cardRadius"
@@ -75,26 +64,50 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:clipToPadding="false"
-            android:paddingLeft="20dp"
-            android:paddingRight="20dp"
-            android:paddingTop="20dp"
-            android:paddingBottom="20dp"
+            android:paddingHorizontal="16dp"
+            android:paddingVertical="12dp"
             android:backgroundTint="@android:color/transparent">
+
+            <TextView
+                android:id="@+id/txt_time"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="?attr/secondaryTextColor"
+                android:text="02:12"
+                android:textSize="12sp"
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintStart_toStartOf="parent"/>
+
+            <TextView
+                android:id="@+id/txt_recordings_duration"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:gravity="center_vertical"
+                android:text="7:23"
+                android:textColor="?attr/secondaryTextColor"
+                android:textSize="12sp"
+                android:drawablePadding="2dp"
+                app:drawableStartCompat="@drawable/outline_headphones_24"
+                app:drawableTint="?attr/secondaryTextColor"
+                app:layout_constraintBottom_toBottomOf="@+id/txt_time"
+                app:layout_constraintStart_toEndOf="@+id/txt_time"
+                app:layout_constraintTop_toTopOf="@+id/txt_time" />
 
             <TextView
                 android:id="@+id/txt_title"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
                 android:layout_gravity="center_vertical"
                 android:text="Some quite long title for some entry to the journal that is more descriptive than it should probably be"
                 android:textColor="?attr/primaryTextColor"
                 android:textSize="18sp"
-                android:textStyle="bold"
                 android:maxLines="2"
                 android:ellipsize="end"
                 app:layout_constraintEnd_toStartOf="@+id/ll_title_icons"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintTop_toBottomOf="@+id/txt_time"
                 app:layout_constraintBottom_toTopOf="@+id/txt_description"/>
 
             <TextView
@@ -103,7 +116,6 @@
                 android:layout_height="0dp"
                 android:layout_marginTop="2dp"
                 android:layout_marginEnd="16dp"
-                android:fontFamily="sans-serif"
                 android:text="This is some description for a sample journal entry that does not really have any purpose other than to serve as a simple placeholder. The amount of lines will automatically be set."
                 android:textColor="?attr/secondaryTextColor"
                 android:textSize="14sp"
@@ -114,28 +126,12 @@
                 app:layout_constraintEnd_toStartOf="@+id/ll_title_icons"
                 app:layout_constraintStart_toStartOf="parent" />
 
-            <TextView
-                android:id="@+id/txt_recordings_count"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:paddingEnd="12dp"
-                android:textColor="?attr/tertiaryTextColor"
-                android:text="2"
-                android:textSize="12sp"
-                android:gravity="center_vertical"
-                app:drawableStartCompat="@drawable/ic_baseline_mic_20"
-                app:drawableTint="?attr/tertiaryTextColor"
-                app:layout_constraintBottom_toBottomOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@+id/txt_description"
-                app:layout_constraintEnd_toStartOf="@+id/ll_tags_holder"/>
-
             <LinearLayout
                 android:id="@+id/ll_tags_holder"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
+                android:layout_marginTop="4dp"
+                android:paddingTop="8dp"
                 android:divider="@drawable/divider_x_small"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
@@ -143,7 +139,7 @@
                 app:layout_constrainedWidth="true"
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintEnd_toStartOf="@+id/ll_title_icons"
-                app:layout_constraintStart_toEndOf="@+id/txt_recordings_count"
+                app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@+id/txt_description">
 
                 <TextView

@@ -16,19 +16,24 @@ import java.text.DateFormat
 import java.util.Locale
 
 class RecordingObjectTools(private val context: Context) {
-    fun generateDuration(recording: AudioLocation, extendedMarginEnd: Boolean): TextView {
-        val seconds = (recording.getRecordingLength() / 1000).toInt()
-        val sec = seconds % 60
-        val min = (seconds / 60) % 60
-        val hours = (seconds / 60) / 60
-        val secS = String.format(Locale.ENGLISH, "%02d", sec)
-        val minS = String.format(Locale.ENGLISH, "%02d", min)
-        val hoursS = String.format(Locale.ENGLISH, "%02d", hours)
+    companion object {
+        fun getDurationString(recordingLength: Long): String {
+            val seconds = (recordingLength / 1000).toInt()
+            val sec = seconds % 60
+            val min = (seconds / 60) % 60
+            val hours = (seconds / 60) / 60
+            val secS = String.format(Locale.ENGLISH, "%02d", sec)
+            val minS = String.format(Locale.ENGLISH, "%02d", min)
+            val hoursS = String.format(Locale.ENGLISH, "%02d", hours)
+            return if (hours > 0) "$hoursS:" else "$minS:$secS"
+        }
+    }
 
+    fun generateDuration(recording: AudioLocation, extendedMarginEnd: Boolean): TextView {
         return TextView(context).apply {
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
             setTextColor(context.attrColorStateList(R.attr.secondaryTextColor))
-            text = if (hours > 0) "$hoursS:" else "$minS:$secS"
+            text = getDurationString(recording.getRecordingLength())
             layoutParams = LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply {
                 setMargins(
                     0,

@@ -23,6 +23,7 @@ import androidx.core.view.children
 import androidx.core.view.isGone
 import androidx.core.view.isVisible
 import androidx.core.view.updateLayoutParams
+import androidx.core.view.updatePadding
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.AsyncListDiffer
@@ -54,6 +55,7 @@ import kotlinx.coroutines.launch
 import java.io.IOException
 import java.text.SimpleDateFormat
 import java.util.Calendar
+import java.util.Date
 import java.util.Locale
 import java.util.Stack
 import java.util.function.Consumer
@@ -85,8 +87,6 @@ class RecyclerViewAdapterDreamJournal(
 
     private val db: MainDatabase = MainDatabase.getInstance(activity)
     private val recordingTools: RecordingObjectTools = RecordingObjectTools(activity)
-    private val dfWeekday = SimpleDateFormat("EEEE", Locale.getDefault())
-    private val dateFormat = DateFormat.getDateInstance(DateFormat.SHORT)
     private var isSortDescending = true
     private var currentSort = SortBy.Timestamp
     private var itemsBeforeFilter: MutableList<DreamJournalEntry>? = null
@@ -135,8 +135,7 @@ class RecyclerViewAdapterDreamJournal(
         val currentEntryTime = Tools.calendarFromMillis(current.journalEntry.timeStamp)
         val isFirstEntryOfDay = entryIndexOfDay(position, currentList, currentEntryTime) == 0
         if (isFirstEntryOfDay) {
-            holder.binding.txtJournalEntryFirstDateIndicatorName.text = dfWeekday.format(currentEntryTime.time)
-            holder.binding.txtJournalEntryFirstDateIndicatorDate.text = dateFormat.format(currentEntryTime.time)
+            holder.binding.txtJournalEntryFirstDateIndicatorName.text = formatDayHeading(currentEntryTime.time)
             holder.binding.llTopDayHeader.visibility = View.VISIBLE
         }
         else {
@@ -156,15 +155,18 @@ class RecyclerViewAdapterDreamJournal(
         }
 
         // Set title and description or placeholder
+        val tf = DateFormat.getTimeInstance(DateFormat.SHORT)
         val hasTextContent = !current.journalEntry.description.isNullOrBlank()
+        holder.binding.txtTime.text = tf.format(Tools.calendarFromMillis(current.journalEntry.timeStamp).getTime().time)
         holder.binding.txtTitle.text = current.journalEntry.title
-        holder.binding.txtDescription.text = if (hasTextContent) current.journalEntry.description else "This dream journal entry contains no text. How about adding some content now?"
+        holder.binding.txtDescription.text = current.journalEntry.description
+        holder.binding.txtDescription.isVisible = hasTextContent
         holder.binding.txtDescription.setTypeface(null, if (hasTextContent) Typeface.NORMAL else Typeface.ITALIC)
         holder.binding.txtDescription.setTextColor(activity.attrColor(if (hasTextContent) R.attr.secondaryTextColor else R.attr.tertiaryTextColor))
 
         // Set audio recordings count
-        holder.binding.txtRecordingsCount.text = String.format(Locale.getDefault(), "%d", current.audioLocations.size)
-        holder.binding.txtRecordingsCount.visibility = if (current.audioLocations.isEmpty()) View.GONE else View.VISIBLE
+        holder.binding.txtRecordingsDuration.text = RecordingObjectTools.getDurationString(current.audioLocations.sumOf { it.recordingLength })
+        holder.binding.txtRecordingsDuration.visibility = if (current.audioLocations.isEmpty()) View.GONE else View.VISIBLE
 
         // Show tag list
         holder.binding.llTagsHolder.removeAllViews()
@@ -176,20 +178,20 @@ class RecyclerViewAdapterDreamJournal(
             clickListener.invoke(current)
         }
 
-        // Set count for questionnaires of current day
-        val hasQuestionnaires = current.questionnaireCount > 0
-        holder.binding.btnFilledOutQuestionnaires.text = if (current.questionnaireCount != 1) {
-            String.format(Locale.getDefault(), "%d Questionnaires", current.questionnaireCount)
-        } else {
-            String.format(Locale.getDefault(),"%d Questionnaire", current.questionnaireCount)
-        }
-
         // Set questionnaire counter styles and click listener
-        holder.binding.btnFilledOutQuestionnaires.setTextColor(activity.attrColor(if (hasQuestionnaires) R.attr.colorPrimary else R.attr.tertiaryTextColor))
-        holder.binding.btnFilledOutQuestionnaires.setIconTint(activity.attrColorStateList(if (hasQuestionnaires) R.attr.colorPrimary else R.attr.tertiaryTextColor))
         holder.binding.btnFilledOutQuestionnaires.setOnClickListener {
             onQuestionnaireAddClickListener?.invoke(current)
         }
+    }
+
+    fun formatDayHeading(date: Date): String {
+        val targetCal = Calendar.getInstance().apply { time = date }
+        val currentCal = Calendar.getInstance()
+
+        val isCurrentYear = targetCal.get(Calendar.YEAR) == currentCal.get(Calendar.YEAR)
+        val pattern = if (isCurrentYear) "EEE, d MMMM" else "EEE, d MMMM yyyy"
+
+        return SimpleDateFormat(pattern, Locale.ENGLISH).format(date)
     }
 
     private fun getSpecialTypeIcon(dreamType: DreamTypes): ImageView? = when (dreamType) {
@@ -500,13 +502,7 @@ class RecyclerViewAdapterDreamJournal(
             .toMutableList()
 
     fun calculateAdditionalContainerPadding(binding: EntryJournalBinding): Int {
-        // Seems to ignore the compound drawable at the start, therefore manually add it below
-        var recordingsWidth = getViewWidth(binding.txtRecordingsCount)
-        if (binding.txtRecordingsCount.isGone) {
-            // TODO: find a way not to hardcode this: get the sum of all horizontal compound drawable widths (.intrinsicWidth(), .bounds().width() are all 0 at this point)
-            recordingsWidth += 20.dpToPx
-        }
-        return recordingsWidth + getViewWidth(binding.llTitleIcons)
+        return getViewWidth(binding.llTitleIcons)
     }
 
     fun setTagList(binding: EntryJournalBinding, elevationLevel: Int, tagItems: List<String>, activity: Activity) {
@@ -515,8 +511,8 @@ class RecyclerViewAdapterDreamJournal(
         val padding = calculateAdditionalContainerPadding(binding)
 
         // Check if there are any tags at all
+        container.updatePadding(top = if (tagItems.isEmpty()) 0 else 8.dpToPx)
         if (tagItems.isEmpty()) {
-            container.addView(generateTagInfo(context, "No tags available", elevationLevel))
             return
         }
 

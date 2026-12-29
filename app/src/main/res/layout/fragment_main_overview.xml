@@ -308,7 +308,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 android:layout_marginBottom="24dp"
-                android:layout_marginHorizontal="10dp"
+                android:layout_marginHorizontal="4dp"
                 android:nestedScrollingEnabled="false"
                 android:overScrollMode="never" />
 
