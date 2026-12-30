@@ -17,7 +17,7 @@
         android:backgroundTint="?attr/colorSurfaceContainer"
         app:iconTint="?attr/colorOnSurface"
         app:icon="@drawable/rounded_chevron_left_24"
-        app:shapeAppearance="@style/FloatingShapeAppearanceOverlay"
+        app:shapeAppearance="@style/RoundShapeAppearanceOverlay"
         style="@style/Widget.Material3.Button.IconButton.Filled" />
 
     <AutoCompleteTextView
@@ -41,5 +41,5 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         app:icon="@drawable/rounded_add_24"
-        app:shapeAppearance="@style/FloatingShapeAppearanceOverlay" />
+        app:shapeAppearance="@style/RoundShapeAppearanceOverlay" />
 </LinearLayout>

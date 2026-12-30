@@ -39,7 +39,7 @@
                 app:backgroundTintMode="multiply"
                 app:iconTint="?attr/colorOnSurface"
                 app:icon="@drawable/rounded_arrow_back_ios_new_24"
-                app:shapeAppearance="@style/FloatingShapeAppearanceOverlay"
+                app:shapeAppearance="@style/RoundShapeAppearanceOverlay"
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toTopOf="parent"
@@ -243,7 +243,7 @@
                 app:iconTint="?attr/colorOnPrimaryContainer"
                 app:icon="@drawable/rounded_arrow_forward_24"
                 app:iconGravity="end"
-                app:shapeAppearance="@style/FloatingShapeAppearanceOverlay" />
+                app:shapeAppearance="@style/RoundShapeAppearanceOverlay" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn_dj_add_tag"
@@ -256,7 +256,7 @@
                 app:iconTint="?attr/colorOnSurface"
                 app:backgroundTint="?attr/colorSurfaceContainer"
                 app:icon="@drawable/ic_baseline_label_24"
-                app:shapeAppearance="@style/FloatingShapeAppearanceOverlay"
+                app:shapeAppearance="@style/RoundShapeAppearanceOverlay"
                 style="@style/Widget.Material3.Button.IconButton.Filled" />
 
             <com.google.android.material.button.MaterialButton
@@ -270,7 +270,7 @@
                 android:backgroundTint="?attr/colorSurfaceContainer"
                 app:iconTint="?attr/colorOnSurface"
                 app:icon="@drawable/ic_baseline_mic_24"
-                app:shapeAppearance="@style/FloatingShapeAppearanceOverlay"
+                app:shapeAppearance="@style/RoundShapeAppearanceOverlay"
                 style="@style/Widget.Material3.Button.IconButton.Filled" />
 
             <TextView

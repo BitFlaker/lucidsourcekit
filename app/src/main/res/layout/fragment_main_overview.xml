@@ -270,14 +270,13 @@
                     android:translationZ="6dp"
                     android:layout_marginTop="-24dp"
                     app:backgroundTint="?attr/colorPrimaryContainer"
-                    app:cornerRadius="14dp"
                     app:icon="@drawable/rounded_alarm_24"
                     app:iconPadding="8dp"
                     app:iconTint="?attr/colorPrimary"
                     app:layout_constraintTop_toBottomOf="@+id/crd_manage_alarms"
                     app:layout_constraintEnd_toEndOf="parent"
                     app:layout_constraintStart_toStartOf="parent"
-                    app:shapeAppearance="@style/FloatingShapeAppearanceOverlay" />
+                    app:shapeAppearance="@style/RoundShapeAppearanceOverlay" />
             </androidx.constraintlayout.widget.ConstraintLayout>
 
             <TextView

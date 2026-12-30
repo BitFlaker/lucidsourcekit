@@ -75,6 +75,11 @@
         <item name="cornerSize">16dp</item>
     </style>
 
+    <style name="RoundShapeAppearanceOverlay" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">50%</item>
+    </style>
+
     <style name="Theme.LucidSourceKit.PopupMenu" parent="@style/Widget.Material3.PopupMenu">
         <item name="android:textColor">?attr/primaryTextColor</item>
         <item name="popupMenuBackground">@drawable/popup_menu_icon_background_dark</item>

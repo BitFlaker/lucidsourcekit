@@ -147,7 +147,7 @@
             android:backgroundTint="?attr/colorSurfaceContainer"
             app:iconTint="?attr/colorOnSurface"
             app:icon="@drawable/rounded_chevron_left_24"
-            app:shapeAppearance="@style/FloatingShapeAppearanceOverlay"
+            app:shapeAppearance="@style/RoundShapeAppearanceOverlay"
             style="@style/Widget.Material3.Button.IconButton.Filled" />
 
         <com.google.android.material.button.MaterialButton
@@ -160,6 +160,6 @@
             android:text="Next"
             app:icon="@drawable/rounded_chevron_right_24"
             app:iconGravity="textEnd"
-            app:shapeAppearance="@style/FloatingShapeAppearanceOverlay" />
+            app:shapeAppearance="@style/RoundShapeAppearanceOverlay" />
     </LinearLayout>
 </LinearLayout>

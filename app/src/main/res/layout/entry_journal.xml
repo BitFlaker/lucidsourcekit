@@ -65,13 +65,14 @@
             android:layout_height="match_parent"
             android:clipToPadding="false"
             android:paddingHorizontal="16dp"
-            android:paddingVertical="12dp"
+            android:paddingBottom="12dp"
             android:backgroundTint="@android:color/transparent">
 
             <TextView
                 android:id="@+id/txt_time"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
                 android:textColor="?attr/secondaryTextColor"
                 android:text="02:12"
                 android:textSize="12sp"
@@ -98,24 +99,25 @@
                 android:id="@+id/txt_title"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
                 android:layout_gravity="center_vertical"
+                android:layout_marginTop="4dp"
+                android:layout_marginEnd="8dp"
+                android:ellipsize="end"
+                android:maxLines="2"
                 android:text="Some quite long title for some entry to the journal that is more descriptive than it should probably be"
                 android:textColor="?attr/primaryTextColor"
                 android:textSize="18sp"
-                android:maxLines="2"
-                android:ellipsize="end"
-                app:layout_constraintEnd_toStartOf="@+id/ll_title_icons"
+                app:layout_constraintBottom_toTopOf="@+id/txt_description"
+                app:layout_constraintEnd_toStartOf="@+id/ll_bookmark"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@+id/txt_time"
-                app:layout_constraintBottom_toTopOf="@+id/txt_description"/>
+                app:layout_constraintTop_toBottomOf="@+id/txt_time" />
 
             <TextView
                 android:id="@+id/txt_description"
                 android:layout_width="0dp"
                 android:layout_height="0dp"
                 android:layout_marginTop="2dp"
-                android:layout_marginEnd="16dp"
+                android:layout_marginEnd="8dp"
                 android:text="This is some description for a sample journal entry that does not really have any purpose other than to serve as a simple placeholder. The amount of lines will automatically be set."
                 android:textColor="?attr/secondaryTextColor"
                 android:textSize="14sp"
@@ -123,7 +125,7 @@
                 android:drawablePadding="4dp"
                 app:layout_constraintTop_toBottomOf="@+id/txt_title"
                 app:layout_constraintBottom_toTopOf="@+id/ll_tags_holder"
-                app:layout_constraintEnd_toStartOf="@+id/ll_title_icons"
+                app:layout_constraintEnd_toStartOf="@+id/ll_bookmark"
                 app:layout_constraintStart_toStartOf="parent" />
 
             <LinearLayout
@@ -138,7 +140,7 @@
                 android:showDividers="middle"
                 app:layout_constrainedWidth="true"
                 app:layout_constraintBottom_toBottomOf="parent"
-                app:layout_constraintEnd_toStartOf="@+id/ll_title_icons"
+                app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@+id/txt_description">
 
@@ -154,31 +156,17 @@
             </LinearLayout>
 
             <LinearLayout
-                android:id="@+id/ll_title_icons"
-                android:layout_width="36dp"
+                android:id="@+id/ll_bookmark"
+                android:layout_width="26dp"
                 android:layout_height="wrap_content"
-                android:layout_marginVertical="16dp"
-                android:paddingStart="16dp"
-                android:gravity="center"
+                android:background="@drawable/bookmark"
+                android:gravity="top|center_horizontal"
+                android:minHeight="32dp"
                 android:orientation="vertical"
-                android:showDividers="middle"
-                android:divider="@drawable/divider_small"
-                app:layout_constraintBottom_toBottomOf="parent"
+                android:paddingTop="6dp"
+                android:paddingBottom="16dp"
                 app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintTop_toTopOf="parent">
-
-                <ImageView
-                    android:layout_width="20dp"
-                    android:layout_height="20dp"
-                    android:src="@drawable/ic_baseline_accessibility_new_24"
-                    app:tint="?attr/secondaryTextColor" />
-
-                <ImageView
-                    android:layout_width="20dp"
-                    android:layout_height="20dp"
-                    android:src="@drawable/ic_round_loop_24"
-                    app:tint="?attr/secondaryTextColor" />
-            </LinearLayout>
+                app:layout_constraintTop_toTopOf="parent" />
         </androidx.constraintlayout.widget.ConstraintLayout>
     </com.google.android.material.card.MaterialCardView>
 </LinearLayout>

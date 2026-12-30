@@ -3,6 +3,8 @@ package com.bitflaker.lucidsourcekit.main.dreamjournal.views
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
+import android.content.res.ColorStateList
+import android.graphics.Color
 import android.graphics.Typeface
 import android.icu.text.DateFormat
 import android.media.MediaPlayer
@@ -19,6 +21,8 @@ import android.widget.TextView
 import androidx.activity.ComponentActivity
 import androidx.constraintlayout.widget.ConstraintSet
 import androidx.core.content.res.ResourcesCompat
+import androidx.core.graphics.ColorUtils
+import androidx.core.graphics.toColorInt
 import androidx.core.view.children
 import androidx.core.view.isGone
 import androidx.core.view.isVisible
@@ -148,10 +152,17 @@ class RecyclerViewAdapterDreamJournal(
         }
 
         // Add all special dream icons
-        holder.binding.llTitleIcons.removeAllViews()
-        holder.binding.llTitleIcons.visibility = if (current.dreamTypes.isEmpty()) View.GONE else View.VISIBLE
+        val darkForeground = Color.BLACK
+        val lightForeground = activity.attrColor(R.attr.tertiaryTextColor)
+        val bookmarkColor = current.journalEntry.bookmarkColor?.toColorInt() ?: activity.attrColor(R.attr.colorOutlineVariant)
+        val blackContrast = ColorUtils.calculateContrast(darkForeground, bookmarkColor)
+        val whiteContrast = ColorUtils.calculateContrast(lightForeground, bookmarkColor)
+        val color = if (blackContrast >= whiteContrast) darkForeground else lightForeground
+
+        holder.binding.llBookmark.backgroundTintList = ColorStateList.valueOf(bookmarkColor)
+        holder.binding.llBookmark.removeAllViews()
         current.dreamTypes.forEach {
-            holder.binding.llTitleIcons.addView(getSpecialTypeIcon(it))
+            holder.binding.llBookmark.addView(getSpecialTypeIcon(it, color))
         }
 
         // Set title and description or placeholder
@@ -194,19 +205,19 @@ class RecyclerViewAdapterDreamJournal(
         return SimpleDateFormat(pattern, Locale.ENGLISH).format(date)
     }
 
-    private fun getSpecialTypeIcon(dreamType: DreamTypes): ImageView? = when (dreamType) {
-        DreamTypes.Lucid -> generateIconHighlight(R.drawable.rounded_award_star_24)
-        DreamTypes.Nightmare -> generateIconHighlight(R.drawable.rounded_sentiment_stressed_24)
-        DreamTypes.FalseAwakening -> generateIconHighlight(R.drawable.rounded_cinematic_blur_24)
-        DreamTypes.SleepParalysis -> generateIconHighlight(R.drawable.ic_baseline_accessibility_new_24)
-        DreamTypes.Recurring -> generateIconHighlight(R.drawable.ic_round_loop_24)
+    private fun getSpecialTypeIcon(dreamType: DreamTypes, color: Int): ImageView? = when (dreamType) {
+        DreamTypes.Lucid -> generateIconHighlight(R.drawable.rounded_award_star_24, color)
+        DreamTypes.Nightmare -> generateIconHighlight(R.drawable.rounded_sentiment_stressed_24, color)
+        DreamTypes.FalseAwakening -> generateIconHighlight(R.drawable.rounded_cinematic_blur_24, color)
+        DreamTypes.SleepParalysis -> generateIconHighlight(R.drawable.ic_baseline_accessibility_new_24, color)
+        DreamTypes.Recurring -> generateIconHighlight(R.drawable.ic_round_loop_24, color)
         DreamTypes.None -> null
     }
 
-    private fun generateIconHighlight(iconId: Int): ImageView = ImageView(activity).apply {
+    private fun generateIconHighlight(iconId: Int, color: Int): ImageView = ImageView(activity).apply {
         setImageResource(iconId)
-        imageTintList = activity.attrColorStateList(R.attr.secondaryTextColor)
-        layoutParams = LinearLayout.LayoutParams(20.dpToPx, 20.dpToPx)
+        imageTintList = ColorStateList.valueOf(color)
+        layoutParams = LinearLayout.LayoutParams(16.dpToPx, 16.dpToPx)
     }
 
     fun viewDreamJournalEntry(current: DreamJournalEntry) {
@@ -502,7 +513,7 @@ class RecyclerViewAdapterDreamJournal(
             .toMutableList()
 
     fun calculateAdditionalContainerPadding(binding: EntryJournalBinding): Int {
-        return getViewWidth(binding.llTitleIcons)
+        return getViewWidth(binding.llBookmark)
     }
 
     fun setTagList(binding: EntryJournalBinding, elevationLevel: Int, tagItems: List<String>, activity: Activity) {
