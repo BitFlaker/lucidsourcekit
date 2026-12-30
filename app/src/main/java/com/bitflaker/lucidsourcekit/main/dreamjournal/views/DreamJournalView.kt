@@ -57,6 +57,7 @@ class DreamJournalView : Fragment() {
     private var entryIdToUpdateQuestionnaires = -1
     private var isFabOpen = false
     private var sortBy = 0
+    private var scrollPosition = 0
 
     var journalEditorActivityResultLauncher = registerForActivityResult(StartActivityForResult()) { result ->
         lifecycleScope.launch(Dispatchers.IO) {
@@ -159,6 +160,20 @@ class DreamJournalView : Fragment() {
             setFabState(false)
             showSortDialog()
         }
+
+        // Configure scroll to top button
+        binding.btnScrollToTop.isVisible = false
+        binding.btnScrollToTop.setOnClickListener {
+            binding.recyclerView.scrollToPosition(0)
+            scrollPosition = 0
+        }
+        binding.recyclerView.addOnScrollListener(object : RecyclerView.OnScrollListener() {
+            override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
+                super.onScrolled(recyclerView, dx, dy)
+                scrollPosition += dy
+                binding.btnScrollToTop.isVisible = scrollPosition > 10000
+            }
+        })
 
         // Set up the FAB add button
         binding.btnTextJournal.setOnClickListener { showJournalCreator(DreamJournalEntry.EntryType.PLAIN_TEXT) }

@@ -12,6 +12,7 @@
         android:layout_height="wrap_content"
         android:layout_marginStart="16dp"
         android:layout_marginEnd="10dp"
+        android:paddingBottom="4dp"
         android:minHeight="48dp">
 
         <TextView
@@ -60,6 +61,12 @@
         android:paddingBottom="24dp"
         android:clipToPadding="false"/>
 
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="?attr/colorSurfaceContainer"
+        android:layout_below="@+id/ll_header"/>
+
     <TextView
         android:id="@+id/txt_no_journal_entries_title"
         android:layout_width="wrap_content"
@@ -86,6 +93,23 @@
         android:text="No journal entries created yet.\nGo on, populate this place"
         android:textAlignment="center"
         android:textColor="?attr/secondaryTextColor"/>
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btn_scroll_to_top"
+        style="@style/Widget.Material3.Button.Icon"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_alignParentStart="true"
+        android:layout_alignParentBottom="true"
+        android:layout_marginStart="24dp"
+        android:layout_marginBottom="12dp"
+        android:text="Top"
+        android:textColor="?attr/colorOnPrimaryContainer"
+        android:textAlignment="textStart"
+        app:backgroundTint="?attr/colorPrimaryContainer"
+        app:shapeAppearanceOverlay="@style/RoundShapeAppearanceOverlay"
+        app:iconTint="?attr/colorOnPrimaryContainer"
+        app:icon="@drawable/rounded_keyboard_arrow_up_24" />
 
     <View
         android:id="@+id/vw_fab_scrim"

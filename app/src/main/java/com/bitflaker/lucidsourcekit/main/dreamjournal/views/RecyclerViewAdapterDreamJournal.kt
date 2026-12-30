@@ -19,6 +19,7 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.activity.ComponentActivity
+import androidx.compose.ui.unit.dp
 import androidx.constraintlayout.widget.ConstraintSet
 import androidx.core.content.res.ResourcesCompat
 import androidx.core.graphics.ColorUtils
@@ -51,6 +52,7 @@ import com.bitflaker.lucidsourcekit.utils.RecordingObjectTools
 import com.bitflaker.lucidsourcekit.utils.Tools
 import com.bitflaker.lucidsourcekit.utils.attrColor
 import com.bitflaker.lucidsourcekit.utils.attrColorStateList
+import com.bitflaker.lucidsourcekit.utils.dimen
 import com.bitflaker.lucidsourcekit.utils.dpToPx
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
@@ -131,24 +133,22 @@ class RecyclerViewAdapterDreamJournal(
         val current = currentList[position]
 
         // Set top margin to 0 for the very first entry to prevent oddly large spacing
-        holder.binding.llTopDayHeader.updateLayoutParams<LinearLayout.LayoutParams> {
+        holder.binding.btnJournalDayDetails.updateLayoutParams<LinearLayout.LayoutParams> {
             topMargin = if (position == 0) 0 else 14.dpToPx
         }
 
         // Show entry time if current position is the first entry for the day
         val currentEntryTime = Tools.calendarFromMillis(current.journalEntry.timeStamp)
-        val isFirstEntryOfDay = entryIndexOfDay(position, currentList, currentEntryTime) == 0
-        if (isFirstEntryOfDay) {
-            holder.binding.txtJournalEntryFirstDateIndicatorName.text = formatDayHeading(currentEntryTime.time)
-            holder.binding.llTopDayHeader.visibility = View.VISIBLE
+        val entryIndexOfDay = entryIndexOfDay(position, currentList, currentEntryTime)
+        val entryCountFollowing = entriesOfDayAfter(position, currentList, currentEntryTime)
+        val isFirstEntryOfDay = entryIndexOfDay == 0
+        val isLastEntryOfDay = entryCountFollowing == 0
+        if (isFirstEntryOfDay && !isCompactMode) {
+            holder.binding.btnJournalDayDetails.text = formatDayHeading(currentEntryTime.time)
+            holder.binding.btnJournalDayDetails.visibility = View.VISIBLE
         }
         else {
-            holder.binding.llTopDayHeader.visibility = View.GONE
-        }
-
-        // In case the view is in compact mode (i.e. on the main overview) hide the header
-        if (isCompactMode) {
-            holder.binding.llTopDayHeader.visibility = View.GONE
+            holder.binding.btnJournalDayDetails.visibility = View.GONE
         }
 
         // Add all special dream icons
@@ -167,13 +167,10 @@ class RecyclerViewAdapterDreamJournal(
 
         // Set title and description or placeholder
         val tf = DateFormat.getTimeInstance(DateFormat.SHORT)
-        val hasTextContent = !current.journalEntry.description.isNullOrBlank()
         holder.binding.txtTime.text = tf.format(Tools.calendarFromMillis(current.journalEntry.timeStamp).getTime().time)
         holder.binding.txtTitle.text = current.journalEntry.title
         holder.binding.txtDescription.text = current.journalEntry.description
-        holder.binding.txtDescription.isVisible = hasTextContent
-        holder.binding.txtDescription.setTypeface(null, if (hasTextContent) Typeface.NORMAL else Typeface.ITALIC)
-        holder.binding.txtDescription.setTextColor(activity.attrColor(if (hasTextContent) R.attr.secondaryTextColor else R.attr.tertiaryTextColor))
+        holder.binding.txtDescription.isVisible = !current.journalEntry.description.isNullOrBlank()
 
         // Set audio recordings count
         holder.binding.txtRecordingsDuration.text = RecordingObjectTools.getDurationString(current.audioLocations.sumOf { it.recordingLength })
@@ -183,14 +180,22 @@ class RecyclerViewAdapterDreamJournal(
         holder.binding.llTagsHolder.removeAllViews()
         setTagList(holder.binding, 1, current.stringTags, activity)
 
-        // Set handler for opening selected journal entry
+        // Configure journal entry card
+        val cardOuterRadius = activity.dimen(R.dimen.cardRadius)
+        val cardInnerRadius = activity.dimen(R.dimen.cardRadiusInner)
+        holder.binding.crdJournalEntryCard.shapeAppearanceModel = holder.binding.crdJournalEntryCard.shapeAppearanceModel.toBuilder()
+            .setTopLeftCornerSize(if (isFirstEntryOfDay) cardOuterRadius else cardInnerRadius)
+            .setTopRightCornerSize(if (isFirstEntryOfDay) cardOuterRadius else cardInnerRadius)
+            .setBottomLeftCornerSize(if (isLastEntryOfDay) cardOuterRadius else cardInnerRadius)
+            .setBottomRightCornerSize(if (isLastEntryOfDay) cardOuterRadius else cardInnerRadius)
+            .build()
         holder.binding.crdJournalEntryCard.setOnClickListener {
             val clickListener = onEntryClickListener ?: ::viewDreamJournalEntry
             clickListener.invoke(current)
         }
 
         // Set questionnaire counter styles and click listener
-        holder.binding.btnFilledOutQuestionnaires.setOnClickListener {
+        holder.binding.btnJournalDayDetails.setOnClickListener {
             onQuestionnaireAddClickListener?.invoke(current)
         }
     }
@@ -618,6 +623,7 @@ class RecyclerViewAdapterDreamJournal(
         val cal = Calendar.getInstance()
         val currentYear = current.get(Calendar.YEAR)
         val currentDayOfYear = current.get(Calendar.DAY_OF_YEAR)
+
         for (i in 0..<position) {
             cal.timeInMillis = currentList[position - i - 1].journalEntry.timeStamp
             if (currentDayOfYear != cal.get(Calendar.DAY_OF_YEAR) || currentYear != cal.get(Calendar.YEAR)) {
@@ -625,6 +631,20 @@ class RecyclerViewAdapterDreamJournal(
             }
         }
         return position
+    }
+
+    private fun entriesOfDayAfter(position: Int, currentList: List<DreamJournalEntry>, current: Calendar): Int {
+        val cal = Calendar.getInstance()
+        val currentYear = current.get(Calendar.YEAR)
+        val currentDayOfYear = current.get(Calendar.DAY_OF_YEAR)
+
+        for (i in 0..<currentList.size - position - 1) {
+            cal.timeInMillis = currentList[position + i + 1].journalEntry.timeStamp
+            if (currentDayOfYear != cal.get(Calendar.DAY_OF_YEAR) || currentYear != cal.get(Calendar.YEAR)) {
+                return i
+            }
+        }
+        return 0
     }
 
     private fun getHorizontalSpacing(view: View): Int {

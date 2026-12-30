@@ -195,6 +195,10 @@ fun Context.color(color: Int): Int {
     return resources.getColor(color, theme)
 }
 
+fun Context.dimen(dimen: Int): Float {
+    return resources.getDimension(dimen)
+}
+
 fun Context.typedValue(attr: Int): TypedValue {
     val typedValue = TypedValue()
     theme.resolveAttribute(attr, typedValue, true)
