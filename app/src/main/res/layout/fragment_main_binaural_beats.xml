@@ -247,8 +247,8 @@
                     app:icon="@drawable/ic_baseline_play_arrow_24"
                     app:iconGravity="textStart"
                     app:iconSize="26dp"
-                    app:iconTint="?attr/colorPrimary"
-                    app:shapeAppearance="@style/SqShapeAppearanceOverlay" />
+                    app:iconTint="?attr/colorOnPrimaryContainer"
+                    app:shapeAppearance="@style/RoundShapeAppearanceOverlay" />
 
                 <ImageButton
                     android:id="@+id/btn_auto_stop"

@@ -57,48 +57,15 @@
                 android:layout_marginHorizontal="16dp"
                 android:paddingVertical="12dp">
 
-<!--                    TODO: perform 'click' action on materialbutton when linear layout was pressed -->
-
-                <LinearLayout
-                    android:id="@+id/ll_qa_notifications"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:gravity="center_horizontal"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toTopOf="parent"
-                    app:layout_constraintEnd_toStartOf="@+id/ll_qa_lockscreen">
-
-                    <com.google.android.material.button.MaterialButton
-                        style="@style/Widget.Material3.Button.IconButton.Filled"
-                        android:id="@+id/btn_qa_notifications"
-                        android:layout_width="64dp"
-                        android:layout_height="64dp"
-                        android:padding="18dp"
-                        app:backgroundTint="?attr/colorSurfaceContainer"
-                        app:cornerRadius="16dp"
-                        app:icon="@drawable/round_notifications_24"
-                        app:rippleColor="?attr/colorSurfaceContainerHighest"
-                        app:iconTint="?attr/colorOnSurfaceVariant"/>
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="2dp"
-                        android:textSize="12sp"
-                        android:text="Notifications"
-                        android:textColor="?attr/secondaryTextColor" />
-                </LinearLayout>
-
                 <LinearLayout
                     android:id="@+id/ll_qa_lockscreen"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:gravity="center_horizontal"
                     android:orientation="vertical"
-                    app:layout_constraintEnd_toStartOf="@+id/ll_qa_questionnaire"
-                    app:layout_constraintStart_toEndOf="@+id/ll_qa_notifications"
-                    app:layout_constraintTop_toTopOf="parent">
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toTopOf="parent"
+                    app:layout_constraintEnd_toStartOf="@+id/ll_qa_questionnaire">
 
                     <com.google.android.material.button.MaterialButton
                         style="@style/Widget.Material3.Button.IconButton.Filled"
@@ -106,19 +73,19 @@
                         android:layout_width="64dp"
                         android:layout_height="64dp"
                         android:padding="18dp"
+                        android:backgroundTint="?attr/colorPrimaryContainer"
                         app:backgroundTint="?attr/colorSurfaceContainer"
                         app:cornerRadius="16dp"
-                        app:icon="@drawable/rounded_screen_lock_portrait_24"
-                        app:rippleColor="?attr/colorSurfaceContainerHighest"
-                        app:iconTint="?attr/colorOnSurfaceVariant" />
+                        app:icon="@drawable/rounded_spatial_audio_24"
+                        app:iconTint="?attr/colorOnPrimaryContainer" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
-                        android:text="Lockscreen"
+                        android:text="Targeted cue"
                         android:textSize="12sp"
-                        android:textColor="?attr/secondaryTextColor" />
+                        android:textColor="?attr/primaryTextColor" />
                 </LinearLayout>
 
                 <LinearLayout
@@ -127,7 +94,7 @@
                     android:layout_height="wrap_content"
                     android:gravity="center_horizontal"
                     android:orientation="vertical"
-                    app:layout_constraintEnd_toStartOf="@+id/ll_qa_more"
+                    app:layout_constraintEnd_toStartOf="@+id/ll_qa_notifications"
                     app:layout_constraintStart_toEndOf="@+id/ll_qa_lockscreen"
                     app:layout_constraintTop_toTopOf="parent">
 
@@ -141,7 +108,7 @@
                         app:cornerRadius="16dp"
                         app:icon="@drawable/round_history_edu_24"
                         app:rippleColor="?attr/colorSurfaceContainerHighest"
-                        app:iconTint="?attr/colorOnSurfaceVariant" />
+                        app:iconTint="?attr/colorOnSurface" />
 
                     <TextView
                         android:layout_width="wrap_content"
@@ -149,7 +116,38 @@
                         android:layout_marginTop="2dp"
                         android:text="Questionnaire"
                         android:textSize="12sp"
-                        android:textColor="?attr/secondaryTextColor" />
+                        android:textColor="?attr/primaryTextColor" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/ll_qa_notifications"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:gravity="center_horizontal"
+                    app:layout_constraintEnd_toStartOf="@+id/ll_qa_more"
+                    app:layout_constraintStart_toEndOf="@+id/ll_qa_questionnaire"
+                    app:layout_constraintTop_toTopOf="parent">
+
+                    <com.google.android.material.button.MaterialButton
+                        style="@style/Widget.Material3.Button.IconButton.Filled"
+                        android:id="@+id/btn_qa_notifications"
+                        android:layout_width="64dp"
+                        android:layout_height="64dp"
+                        android:padding="18dp"
+                        app:backgroundTint="?attr/colorSurfaceContainer"
+                        app:cornerRadius="16dp"
+                        app:icon="@drawable/round_notifications_24"
+                        app:rippleColor="?attr/colorSurfaceContainerHighest"
+                        app:iconTint="?attr/colorOnSurface"/>
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:textSize="12sp"
+                        android:text="Notification"
+                        android:textColor="?attr/primaryTextColor" />
                 </LinearLayout>
 
                 <LinearLayout
@@ -159,7 +157,7 @@
                     android:gravity="center_horizontal"
                     android:orientation="vertical"
                     app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintStart_toEndOf="@+id/ll_qa_questionnaire"
+                    app:layout_constraintStart_toEndOf="@+id/ll_qa_notifications"
                     app:layout_constraintTop_toTopOf="parent">
 
                     <com.google.android.material.button.MaterialButton
@@ -172,7 +170,7 @@
                         app:cornerRadius="16dp"
                         app:icon="@drawable/rounded_more_horiz_24"
                         app:rippleColor="?attr/colorSurfaceContainerHighest"
-                        app:iconTint="?attr/colorOnSurfaceVariant" />
+                        app:iconTint="?attr/colorOnSurface" />
 
                     <TextView
                         android:layout_width="wrap_content"
@@ -180,7 +178,7 @@
                         android:layout_marginTop="2dp"
                         android:text="More"
                         android:textSize="12sp"
-                        android:textColor="?attr/secondaryTextColor" />
+                        android:textColor="?attr/primaryTextColor" />
                 </LinearLayout>
             </androidx.constraintlayout.widget.ConstraintLayout>
 
@@ -250,11 +248,10 @@
                 <ImageView
                     android:layout_width="0dp"
                     android:layout_height="0dp"
-                    android:layout_marginTop="-2dp"
-                    android:layout_marginLeft="-6dp"
-                    android:layout_marginRight="-6dp"
-                    android:layout_marginBottom="-2dp"
-                    android:background="@drawable/background_button_card"
+                    android:layout_marginLeft="-28dp"
+                    android:layout_marginRight="-28dp"
+                    android:layout_marginTop="-1dp"
+                    android:background="@drawable/bg_button_card"
                     app:layout_constraintBottom_toBottomOf="@+id/btn_manage_alarms"
                     app:layout_constraintEnd_toEndOf="@+id/btn_manage_alarms"
                     app:layout_constraintStart_toStartOf="@+id/btn_manage_alarms"
@@ -266,13 +263,13 @@
                     android:layout_height="wrap_content"
                     android:paddingHorizontal="16dp"
                     android:text="Manage"
-                    android:textColor="?attr/colorPrimary"
+                    android:textColor="?attr/colorOnPrimaryContainer"
                     android:translationZ="6dp"
                     android:layout_marginTop="-24dp"
                     app:backgroundTint="?attr/colorPrimaryContainer"
                     app:icon="@drawable/rounded_alarm_24"
                     app:iconPadding="8dp"
-                    app:iconTint="?attr/colorPrimary"
+                    app:iconTint="?attr/colorOnPrimaryContainer"
                     app:layout_constraintTop_toBottomOf="@+id/crd_manage_alarms"
                     app:layout_constraintEnd_toEndOf="parent"
                     app:layout_constraintStart_toStartOf="parent"

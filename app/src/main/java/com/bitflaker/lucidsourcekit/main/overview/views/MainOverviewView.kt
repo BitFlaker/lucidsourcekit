@@ -19,6 +19,7 @@ import com.bitflaker.lucidsourcekit.main.alarms.views.RecyclerViewAdapterAlarms
 import com.bitflaker.lucidsourcekit.main.dreamjournal.views.RecyclerViewAdapterDreamJournal
 import com.bitflaker.lucidsourcekit.main.notification.views.NotificationManagerView
 import com.bitflaker.lucidsourcekit.main.questionnaire.views.QuestionnaireOverviewActivity
+import com.bitflaker.lucidsourcekit.main.targetedcue.views.TargetedCueActivity
 import com.bitflaker.lucidsourcekit.setup.views.OnboardingActivity
 import com.bitflaker.lucidsourcekit.utils.Tools
 import com.bitflaker.lucidsourcekit.utils.insetNoTop
@@ -111,21 +112,11 @@ class MainOverviewView : Fragment() {
         ) }
 
         // Questionnaire quick access
-        binding.btnQaQuestionnaire.setOnClickListener { startActivity(
-            Intent(
-                context,
-                QuestionnaireOverviewActivity::class.java
-            )
-        ) }
+        binding.btnQaQuestionnaire.setOnClickListener { startActivity(Intent(context, QuestionnaireOverviewActivity::class.java)) }
         binding.llQaQuestionnaire.setOnClickListener { binding.btnQaQuestionnaire.performClick() }
 
         // Notification quick access
-        binding.btnQaNotifications.setOnClickListener { startActivity(
-            Intent(
-                context,
-                NotificationManagerView::class.java
-            )
-        ) }
+        binding.btnQaNotifications.setOnClickListener { startActivity(Intent(context, NotificationManagerView::class.java)) }
         binding.llQaNotifications.setOnClickListener { binding.btnQaNotifications.performClick() }
 
         // More button quick access placeholder
@@ -133,7 +124,7 @@ class MainOverviewView : Fragment() {
         binding.llQaMore.setOnClickListener { binding.btnQaMore.performClick() }
 
         // Lockscreen button quick access placeholder
-        binding.btnQaLockscreen.setOnClickListener { Tools.showPlaceholderDialog(requireContext()) }
+        binding.btnQaLockscreen.setOnClickListener { startActivity(Intent(context, TargetedCueActivity::class.java)) }
         binding.llQaLockscreen.setOnClickListener { binding.btnQaLockscreen.performClick() }
     }
 
