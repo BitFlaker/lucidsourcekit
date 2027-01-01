@@ -52,6 +52,7 @@ import java.util.Timer
 import java.util.TimerTask
 import kotlin.coroutines.CoroutineContext
 import kotlin.coroutines.EmptyCoroutineContext
+import kotlin.random.Random
 
 fun ComponentActivity.onBackPressed(action: (() -> Unit)) {
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
@@ -151,6 +152,8 @@ val Double.radToDeg: Double get() = this * (180.0 / Math.PI)
 val Float.radToDeg: Float get() = toDouble().radToDeg.toFloat()
 val Double.degToRad: Double get() = this * (Math.PI / 180.0)
 val Float.degToRad: Float get() = toDouble().degToRad.toFloat()
+
+fun Random.between(range: ClosedFloatingPointRange<Double>): Double = range.start + nextDouble() * (range.endInclusive - range.start)
 
 fun Paint.getTextBounds(text: String, bounds: Rect) {
     this.getTextBounds(text, 0, text.length, bounds)

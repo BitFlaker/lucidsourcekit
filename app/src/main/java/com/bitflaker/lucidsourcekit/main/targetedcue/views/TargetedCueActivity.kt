@@ -3,11 +3,8 @@ package com.bitflaker.lucidsourcekit.main.targetedcue.views
 import android.os.Bundle
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
-import com.bitflaker.lucidsourcekit.R
-import com.bitflaker.lucidsourcekit.databinding.ActivityJournalEditorBinding
 import com.bitflaker.lucidsourcekit.databinding.ActivityTargetedCueBinding
+import com.bitflaker.lucidsourcekit.main.targetedcue.sound.SoundEffect
 import com.bitflaker.lucidsourcekit.utils.insetDefault
 
 class TargetedCueActivity : AppCompatActivity() {
@@ -21,5 +18,10 @@ class TargetedCueActivity : AppCompatActivity() {
         binding.root.insetDefault()
 
         binding.btnTargetedCueClose.setOnClickListener { finish() }
+
+        // TODO: Replace placeholder sound effect test with actual add logic
+        binding.btnAddTargetedCue.setOnClickListener {
+            SoundEffect.random().play()
+        }
     }
 }
